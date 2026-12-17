@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#1e293b,#0f172a);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
+  .calc{width:100%;max-width:320px;background:#111827;border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .display{height:76px;background:#0b1220;border-radius:16px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-size:30px;color:#fff;overflow:hidden;white-space:nowrap;margin-bottom:14px}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  button{border:0;height:56px;border-radius:16px;font-size:20px;background:#1f2937;color:#fff;cursor:pointer;transition:.15s}
+  button:hover{background:#374151}
+  .op{background:#f59e0b;color:#111}
+  .op:hover{background:#fbbf24}
+  .eq{grid-column:span 2;background:#10b981;color:#052e16;font-weight:700}
+  .eq:hover{background:#34d399}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display" class="display">0</div>
+  <div class="keys" id="keys">
+    <button data-k="C">C</button>
+    <button data-k="&#8592;">&#8592;</button>
+    <button class="op" data-k="%">%</button>
+    <button class="op" data-k="/">/</button>
+    <button data-k="7">7</button>
+    <button data-k="8">8</button>
+    <button data-k="9">9</button>
+    <button class="op" data-k="*">&#215;</button>
+    <button data-k="4">4</button>
+    <button data-k="5">5</button>
+    <button data-k="6">6</button>
+    <button class="op" data-k="-">&#8722;</button>
+    <button data-k="1">1</button>
+    <button data-k="2">2</button>
+    <button data-k="3">3</button>
+    <button class="op" data-k="+">+</button>
+    <button data-k="0">0</button>
+    <button data-k=".">.</button>
+    <button class="eq" data-k="=">=</button>
+  </div>
+</div>
+<script>
+var display = document.getElementById('display');
+var expr = '';
+function render(){ display.textContent = expr || '0'; }
+function press(k){
+  if(k === 'C'){ expr = ''; render(); return; }
+  if(k === '\u2190'){ expr = expr.slice(0, -1); render(); return; }
+  if(k === '='){
+    if(!expr) return;
+    try{
+      var safe = expr.replace(/[^0-9+\-*/.%()]/g, '');
+      var val = Function('return (' + safe + ')')();
+      expr = (val === undefined || val === null || Number.isNaN(val)) ? '' : String(Math.round(val * 1e10) / 1e10);
+    }catch(e){ expr = 'Error'; }
+    render(); return;
+  }
+  if(expr === 'Error') expr = '';
+  expr += k; render();
+}
+document.getElementById('keys').addEventListener('click', function(e){
+  var t = e.target.closest('button');
+  if(t) press(t.dataset.k);
+});
+window.addEventListener('keydown', function(e){
+  var map = {Enter:'=', Backspace:'\u2190', Escape:'C', x:'*', X:'*'};
+  var k = map[e.key] || e.key;
+  if(k.length === 1 && '0123456789+-*/.%()'.indexOf(k) >= 0) press(k);
+  else if(k === '=' || k === '\u2190' || k === 'C') press(k);
+});
+render();
+</script>
+</body>
+</html>
